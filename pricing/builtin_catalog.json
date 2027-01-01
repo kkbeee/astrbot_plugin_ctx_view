@@ -1,0 +1,364 @@
+{
+  "meta": {
+    "catalog_version": "2026.12.27.1",
+    "generated_at": "2026-12-27T02:00:00+08:00",
+    "schema_version": 1,
+    "providers_total": 4,
+    "models_total": 16,
+    "sources_succeeded": 4,
+    "sources_failed": 0,
+    "previous_version": null,
+    "source": "builtin",
+    "note": "随插件发布的内置官方价格快照；近期的抓取样本见 pricing/fixtures/README.md"
+  },
+  "entries": [
+    {
+      "provider": "deepseek",
+      "channel": "official",
+      "model": "deepseek-flash",
+      "display_name": "DeepSeek Flash",
+      "aliases": ["deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4-flash-vision-exp"],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"peak": 0.3, "offpeak": 0.15},
+        "input_hit": {"peak": 0.006, "offpeak": 0.003},
+        "output": {"peak": 1.2, "offpeak": 0.6}
+      },
+      "peak_rule": {
+        "timezone": "UTC",
+        "windows": [["01:00", "04:00"], ["06:00", "10:00"]],
+        "weekdays": [1, 2, 3, 4, 5],
+        "exclude_cn_public_holidays": true
+      },
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "deepseek-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "deepseek",
+      "channel": "official",
+      "model": "deepseek-v4-pro",
+      "display_name": "DeepSeek V4 Pro",
+      "aliases": [],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"peak": 1.32, "offpeak": 0.66},
+        "input_hit": {"peak": 0.044, "offpeak": 0.022},
+        "output": {"peak": 3.96, "offpeak": 1.98}
+      },
+      "peak_rule": {
+        "timezone": "UTC",
+        "windows": [["01:00", "04:00"], ["06:00", "10:00"]],
+        "weekdays": [1, 2, 3, 4, 5],
+        "exclude_cn_public_holidays": true
+      },
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "deepseek-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "moonshot",
+      "channel": "official",
+      "model": "kimi-k3.1-pro",
+      "display_name": "Kimi K3.1 Pro",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 13.0},
+        "input_hit": {"standard": 1.3},
+        "output": {"standard": 68.0},
+        "cache_write_5m": {"standard": 13.0},
+        "cache_write_1h": {"standard": 26.0}
+      },
+      "source_url": "https://platform.kimi.com/docs/pricing/chat",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "kimi-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "moonshot",
+      "channel": "official",
+      "model": "kimi-k3.1-pro-highspeed",
+      "display_name": "Kimi K3.1 Pro 高速版",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 26.0},
+        "input_hit": {"standard": 1.3},
+        "output": {"standard": 136.0},
+        "cache_write_5m": {"standard": 26.0},
+        "cache_write_1h": {"standard": 52.0}
+      },
+      "source_url": "https://platform.kimi.com/docs/pricing/chat",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "kimi-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "moonshot",
+      "channel": "official",
+      "model": "kimi-k3",
+      "display_name": "Kimi K3",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 20.0},
+        "input_hit": {"standard": 2.0},
+        "output": {"standard": 100.0},
+        "cache_write_5m": {"standard": 20.0},
+        "cache_write_1h": {"standard": 40.0}
+      },
+      "source_url": "https://platform.kimi.com/docs/pricing/chat",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "kimi-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "moonshot",
+      "channel": "official",
+      "model": "kimi-k3.2-flash",
+      "display_name": "Kimi K3.2 Flash",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 2.0},
+        "input_hit": {"standard": 0.04},
+        "output": {"standard": 8.0},
+        "cache_write_5m": {"standard": 2.0},
+        "cache_write_1h": {"standard": 4.0}
+      },
+      "source_url": "https://platform.kimi.com/docs/pricing/chat",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "kimi-v1",
+      "status": "active",
+      "locked": false,
+      "note": "官方页面注明 kimi-k3.2-flash 暂未上线 API 开放平台，价格先收录备查"
+    },
+    {
+      "provider": "zhipu",
+      "channel": "official",
+      "model": "glm-5.4",
+      "display_name": "GLM-5.4",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 8.0},
+        "input_hit": {"standard": 2.0},
+        "output": {"standard": 28.0}
+      },
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "md-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "zhipu",
+      "channel": "official",
+      "model": "glm-5.3",
+      "display_name": "GLM-5.3",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 8.0},
+        "input_hit": {"standard": 2.0},
+        "output": {"standard": 28.0}
+      },
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "md-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "zhipu",
+      "channel": "official",
+      "model": "glm-5.3-flash",
+      "display_name": "GLM-5.3-Flash",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 0.8},
+        "input_hit": {"standard": 0.23},
+        "output": {"standard": 2.8}
+      },
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "md-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "zhipu",
+      "channel": "official",
+      "model": "glm-5.3-flashx",
+      "display_name": "GLM-5.3-FlashX",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 2.0},
+        "input_hit": {"standard": 0.57},
+        "output": {"standard": 7.0}
+      },
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "md-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "zhipu",
+      "channel": "official",
+      "model": "glm-5.2",
+      "display_name": "GLM-5.2",
+      "aliases": [],
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 8.0},
+        "input_hit": {"standard": 2.0},
+        "output": {"standard": 28.0}
+      },
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "md-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "google",
+      "channel": "official",
+      "model": "gemini-3.8-flash",
+      "display_name": "Gemini 3.8 Flash",
+      "aliases": [],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 0.75},
+        "input_hit": {"standard": 0.075},
+        "output": {"standard": 3.75}
+      },
+      "next_prices": {
+        "input_miss": {"standard": 1.5},
+        "input_hit": {"standard": 0.15},
+        "output": {"standard": 7.5}
+      },
+      "effective_at": "2027-01-01T00:00:00+00:00",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "google-v1",
+      "status": "active",
+      "locked": false,
+      "note": "官方页面：2026-12-31 前为促销价，2027-01-01 起涨价"
+    },
+    {
+      "provider": "google",
+      "channel": "official",
+      "model": "gemini-4-hydrogen",
+      "display_name": "Gemini 4 Hydrogen",
+      "aliases": [],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 1.5},
+        "input_hit": {"standard": 0.075},
+        "output": {"standard": 7.5}
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "google-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "google",
+      "channel": "official",
+      "model": "gemini-helium",
+      "display_name": "Gemini Helium",
+      "aliases": ["gemini-4-helium"],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 1.5},
+        "input_hit": {"standard": 0.075},
+        "output": {"standard": 7.5}
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "google-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "google",
+      "channel": "official",
+      "model": "gemini-4-carbon",
+      "display_name": "Gemini 4 Carbon",
+      "aliases": ["gemini-4-argon"],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 4.0},
+        "input_hit": {"standard": 0.2},
+        "output": {"standard": 20.0}
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "google-v1",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "provider": "google",
+      "channel": "official",
+      "model": "gemini-4-neon",
+      "display_name": "Gemini 4 Neon",
+      "aliases": [],
+      "currency": "USD",
+      "unit_tokens": 1000000,
+      "prices": {
+        "input_miss": {"standard": 3.0},
+        "input_hit": {"standard": 0.15},
+        "output": {"standard": 15.0}
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "source_type": "official_web",
+      "fetched_at": "2026-12-27",
+      "parser_version": "google-v1",
+      "status": "active",
+      "locked": false
+    }
+  ]
+}

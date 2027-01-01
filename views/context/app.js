@@ -17,6 +17,8 @@ const state = {
   timer: null,
   loadSeq: 0,
   statsSeq: 0,
+  savedSubtitle: null,
+  savedSubtitleTitle: null,
 };
 
 /* ---------------------------------------------------------------- 格式化 */
@@ -1251,10 +1253,17 @@ function render() {
   const prices = data.prices || {};
   const dbPath = String(data.db || "");
   const dbName = dbPath.substring(Math.max(dbPath.lastIndexOf("\\"), dbPath.lastIndexOf("/")) + 1) || dbPath;
-  el("subtitle").textContent =
+  const subtitleText =
     `默认单价 未命中 ${formatPrice(prices.miss)} · 命中 ${formatPrice(prices.hit)} · `
     + `输出 ${formatPrice(prices.out)} / 百万 · ${dbName}`;
-  el("subtitle").title = `数据库：${data.db || ""}`;
+  const subtitleTitle = `数据库：${data.db || ""}`;
+  if (state.tab === "model") {
+    state.savedSubtitle = subtitleText;
+    state.savedSubtitleTitle = subtitleTitle;
+  } else {
+    el("subtitle").textContent = subtitleText;
+    el("subtitle").title = subtitleTitle;
+  }
   el("updated").textContent = data.now ? `更新于 ${data.now.slice(11)}` : "";
   el("count").textContent = `${data.total} 个`;
   renderSummary(data.summary || {});
@@ -1273,17 +1282,41 @@ function select(cid) {
   load(cid);
 }
 
+const MODEL_TAB_SUBTITLE = "模型账本：按渠道 + 模型独立计价，含费用趋势、价格中心与来源识别。";
+
 function switchTab(tab) {
+  const previous = state.tab;
   state.tab = tab;
   hideTooltip();
   const sessions = tab === "sessions";
+  const stats = tab === "stats";
+  const model = tab === "model";
   el("tab-sessions").hidden = !sessions;
-  el("tab-stats").hidden = sessions;
-  el("tab-sessions-btn").classList.toggle("active", sessions);
-  el("tab-stats-btn").classList.toggle("active", !sessions);
-  el("tab-sessions-btn").setAttribute("aria-selected", String(sessions));
-  el("tab-stats-btn").setAttribute("aria-selected", String(!sessions));
-  if (!sessions) loadStats();
+  el("tab-stats").hidden = !stats;
+  el("tab-model").hidden = !model;
+  for (const [id, active] of [
+    ["tab-sessions-btn", sessions],
+    ["tab-stats-btn", stats],
+    ["tab-model-btn", model],
+  ]) {
+    el(id).classList.toggle("active", active);
+    el(id).setAttribute("aria-selected", String(active));
+  }
+  document.body.classList.toggle("model-ledger-active", model);
+  if (model) {
+    if (previous !== "model") {
+      state.savedSubtitle = el("subtitle").textContent;
+      state.savedSubtitleTitle = el("subtitle").title;
+    }
+    el("subtitle").textContent = MODEL_TAB_SUBTITLE;
+    el("subtitle").title = "模型账本";
+    return;
+  }
+  if (previous === "model") {
+    el("subtitle").textContent = state.savedSubtitle || "";
+    el("subtitle").title = state.savedSubtitleTitle || "";
+  }
+  if (stats) loadStats();
 }
 
 function setBasis(nextBasis) {
@@ -1294,7 +1327,7 @@ function setBasis(nextBasis) {
   if (state.tab === "sessions") {
     load(state.cid);
     if (state.stats) loadStats();
-  } else {
+  } else if (state.tab !== "model") {
     loadStats();
     if (state.data) load(state.cid);
   }
@@ -1308,6 +1341,7 @@ function syncTimer() {
   if (el("auto").checked) {
     state.timer = setInterval(() => {
       if (document.hidden) return;
+      if (state.tab === "model") return;
       if (state.tab === "sessions") load(state.cid);
       else loadStats();
     }, 15000);
@@ -1327,8 +1361,10 @@ el("search").addEventListener("input", (event) => {
 });
 el("tab-sessions-btn").addEventListener("click", () => switchTab("sessions"));
 el("tab-stats-btn").addEventListener("click", () => switchTab("stats"));
+el("tab-model-btn").addEventListener("click", () => switchTab("model"));
 el("basis-official").addEventListener("click", () => setBasis("official"));
 el("basis-list").addEventListener("click", () => setBasis("list"));
+
 
 document.querySelectorAll("#range-group .seg-btn").forEach((btn) => {
   btn.addEventListener("click", () => applyPreset(btn.dataset.preset));

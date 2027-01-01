@@ -1521,3 +1521,12 @@ h1 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------------------------------------------------------------- 模型账本选项卡 */
+
+body.model-ledger-active .overview,
+body.model-ledger-active #budget-strip,
+body.model-ledger-active .topbar .actions,
+body.model-ledger-active .basis-hint {
+  display: none;
+}

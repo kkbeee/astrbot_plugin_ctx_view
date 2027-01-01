@@ -14,7 +14,7 @@
   "price_miss": {
     "type": "float",
     "description": "未命中输入单价（元 / 百万 token）",
-    "hint": "2026-11-02 起是 2.0",
+    "hint": "2026-11-02 起是 2.0；模型账本里只有显式打开 allow_default_price_for_unknown 时才会把它当默认价",
     "default": 2.0
   },
   "price_hit": {
@@ -32,8 +32,86 @@
   "model_prices": {
     "type": "text",
     "description": "按模型覆盖单价（JSON，可留空）",
-    "hint": "例：{\"deepseek-reasoner\": {\"miss\": 4, \"hit\": 0.04, \"out\": 16}}；数字单位仍是元/百万 token，没写到的模型用上面的默认单价",
+    "hint": "例：{\"deepseek-reasoner\": {\"miss\": 4, \"hit\": 0.04, \"out\": 16}}；数字单位仍是元/百万 token。这些是手工价：优先于官方目录，模型账本不会用官方价覆盖它们。没写到的模型不再套用上面的默认单价（除非打开 allow_default_price_for_unknown）",
     "default": ""
+  },
+  "allow_default_price_for_unknown": {
+    "type": "bool",
+    "description": "未匹配到价格的模型是否按上面的默认单价估算",
+    "hint": "默认关。关闭时未知模型显示「待计价」且不计入总费用；打开后按默认单价估算并标注「默认价估算」",
+    "default": false
+  },
+  "official_price_sync_enabled": {
+    "type": "bool",
+    "description": "启用官方价格每日同步",
+    "hint": "按 sources.json 里启用的官方来源（DeepSeek / Kimi / 智谱 / Google）检查价格；失败时沿用上一版目录",
+    "default": true
+  },
+  "official_price_sync_interval_hours": {
+    "type": "int",
+    "description": "官方价格检查间隔（小时）",
+    "hint": "默认 24；最小 1",
+    "default": 24
+  },
+  "official_price_sync_on_startup": {
+    "type": "bool",
+    "description": "插件启动后异步检查一次官方价格",
+    "hint": "启动 20 秒后在后台执行，不阻塞聊天",
+    "default": true
+  },
+  "official_price_sync_timeout_seconds": {
+    "type": "int",
+    "description": "单个官方页面抓取超时（秒）",
+    "hint": "默认 15，最小 3",
+    "default": 15
+  },
+  "official_price_auto_fill_new_models": {
+    "type": "bool",
+    "description": "官方来源出现新模型时自动填充价格",
+    "hint": "默认开。关掉后新模型进入「待确认」，由用户在价格中心确认",
+    "default": true
+  },
+  "official_price_auto_apply_updates": {
+    "type": "bool",
+    "description": "已有模型的官方调价是否自动生效",
+    "hint": "默认关：调价先生成待确认；即使打开，变化超过阈值的仍必须手工确认",
+    "default": false
+  },
+  "official_price_change_review_threshold": {
+    "type": "float",
+    "description": "价格变化提醒阈值（比例）",
+    "hint": "默认 0.1，即 10%；超过阈值的调价一定进待确认。只用于提醒，不判断价格真假",
+    "default": 0.1
+  },
+  "official_price_allow_unverified_channel": {
+    "type": "bool",
+    "description": "渠道无法确认时也按同名官方价估算",
+    "hint": "默认关：只有 Base URL 命中官方主机才自动套官方价；第三方中转永远只给参考价。打开后无法确认渠道的请求会标注「按同名官方价估算」",
+    "default": false
+  },
+  "price_sync_retries": {
+    "type": "int",
+    "description": "官方页面抓取失败后的重试次数",
+    "hint": "默认 2（共 3 次尝试），指数退避",
+    "default": 2
+  },
+  "catalog_history_keep": {
+    "type": "int",
+    "description": "价格目录保留的历史版本数",
+    "hint": "默认 10，用于回滚",
+    "default": 10
+  },
+  "display_currency": {
+    "type": "string",
+    "description": "总览折算的展示币种",
+    "hint": "默认 CNY。没有配置汇率时总览按币种分别汇总，不把 USD 与 CNY 直接相加",
+    "default": "CNY"
+  },
+  "usd_cny_rate": {
+    "type": "float",
+    "description": "USD → CNY 汇率（填 0 表示不换算）",
+    "hint": "只有配置了汇率，总览才会把 USD 价格折算成 CNY 估算；汇率请自行核对，以服务商账单为准",
+    "default": 0.0
   },
   "daily_budget": {
     "type": "float",
@@ -55,7 +133,7 @@
   "offpeak_enabled": {
     "type": "bool",
     "description": "套用官方峰谷价",
-    "hint": "官方口径：周一至周五 09:00–12:00、14:00–18:00 原价，其余时间（午休、夜间、周末、节假日）五折。关掉就等于原价上限估算",
+    "hint": "旧的全局规则（给没有分时价的模型兜底）：周一至周五 09:00–12:00、14:00–18:00 原价，其余时间（午休、夜间、周末、节假日）五折。DeepSeek 等有官方分时规则的模型按目录里的规则算，不看这里",
     "default": true
   },
   "peak_windows": {
@@ -72,26 +150,44 @@
   },
   "peak_holidays": {
     "type": "text",
-    "description": "法定节假日（整天按谷时）",
-    "hint": "逗号分隔的 YYYY-MM-DD，例如 2026-10-01,2026-10-02；留空表示只按星期判断",
+    "description": "法定节假日（手工补充，整天按谷时）",
+    "hint": "逗号分隔的 YYYY-MM-DD。默认留空：2024 年起的放假安排由自动节假日表维护，这里填的日期会叠加在自动表上（临时调整用）。模型账本里标注 exclude_cn_public_holidays 的官方峰谷规则也会排除这里的日期",
     "default": ""
   },
   "peak_workdays": {
     "type": "text",
-    "description": "调休上班日（按工作日计价）",
-    "hint": "逗号分隔的 YYYY-MM-DD；用来覆盖落在周末的补班日",
+    "description": "调休上班日（手工补充，按工作日计价）",
+    "hint": "逗号分隔的 YYYY-MM-DD；只用于旧的全局峰谷规则。自动节假日表已包含调休上班日；DeepSeek 官方规则按周一至周五（不含法定节假日）判断，周末补班也按谷时，不受这份清单影响",
+    "default": ""
+  },
+  "cn_holidays_enabled": {
+    "type": "bool",
+    "description": "自动维护中国法定节假日表",
+    "hint": "内置 2024–2027 年国务院放假安排快照，并每日从 holiday-cn（自动抓取国务院公告）同步当年与次年，GitHub 镜像不可达时回退 timor.tech；取不到网络时继续用快照。开启后旧峰谷规则和 DeepSeek 等官方峰谷规则都会自动排除法定节假日",
+    "default": true
+  },
+  "cn_holidays_sync_enabled": {
+    "type": "bool",
+    "description": "每日同步节假日表",
+    "hint": "每天抓取当年和次年的放假安排；国务院还没发布次年安排时记为未发布，不影响已有数据",
+    "default": true
+  },
+  "cn_holidays_url_template": {
+    "type": "text",
+    "description": "节假日表来源地址模板（可选）",
+    "hint": "留空依次尝试 holiday-cn 两个 GitHub 镜像与 timor.tech 免费接口；自定义时用 {year} 占位，例如 https://example.com/holidays/{year}.json。JSON 需为 holiday-cn 的按年格式（year / papers / days）或 timor.tech 的 holiday 格式",
     "default": ""
   },
   "offpeak_discount": {
     "type": "float",
     "description": "谷时折扣系数",
-    "hint": "0.5 表示五折；只乘在谷时发生的请求上",
+    "hint": "0.5 表示五折；只乘在谷时发生的请求上；仅用于旧的全局规则",
     "default": 0.5
   },
   "stats_days": {
     "type": "int",
-    "description": "网页统计默认看最近几天",
-    "hint": "1–90，默认 14；「/上下文统计」也用这个天数",
+    "description": "网页统计与模型账本默认看最近几天",
+    "hint": "1–90，默认 14；「/上下文统计」「/模型账本 <模型名>」也用这个天数",
     "default": 14
   },
   "recent_count": {

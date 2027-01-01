@@ -109,6 +109,9 @@
           <button id="tab-stats-btn" class="tab" type="button" role="tab" aria-selected="false">
             <span>费用统计</span>
           </button>
+          <button id="tab-model-btn" class="tab" type="button" role="tab" aria-selected="false">
+            <span>模型账本</span>
+          </button>
         </nav>
         <span id="basis-hint" class="basis-hint"></span>
       </div>
@@ -374,11 +377,297 @@
           </section>
         </div>
       </div>
+      <div id="tab-model" class="tab-panel" hidden>
+        <div id="model-ledger-root"></div>
+      </div>
     </main>
 
     <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
+    <template id="model-ledger-template">
+      <link rel="stylesheet" href="./model_ledger.css" />
+<main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-row">
+            <h1>模型账本</h1>
+            <span id="catalog-pill" class="pill" hidden></span>
+          </div>
+          <p id="subtitle" class="subtitle">正在读取 AstrBot 的 data_v4.db…</p>
+        </div>
+        <div class="actions">
+          <div class="segmented" id="range-presets" role="group" aria-label="时间范围">
+            <button class="seg-btn" type="button" data-preset="today">今日</button>
+            <button class="seg-btn" type="button" data-preset="yesterday">昨日</button>
+            <button class="seg-btn active" type="button" data-preset="7d">近7天</button>
+            <button class="seg-btn" type="button" data-preset="30d">近30天</button>
+            <button class="seg-btn" type="button" data-preset="custom">自定义</button>
+          </div>
+          <input id="start-date" type="date" aria-label="开始日期" />
+          <span class="tilde">–</span>
+          <input id="end-date" type="date" aria-label="结束日期" />
+          <div class="segmented" id="basis-switch" role="group" aria-label="计费口径">
+            <button class="seg-btn active" type="button" data-basis="official">官方峰谷</button>
+            <button class="seg-btn" type="button" data-basis="list">原价</button>
+          </div>
+          <button id="refresh" class="btn icon-btn" type="button">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.27" />
+              <path d="M16.5 3.5v3.25h-3.25" />
+            </svg>
+            <span>刷新</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="error" class="error" hidden></section>
+      <section id="cards" class="cards" aria-live="polite"></section>
+
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab active" type="button" role="tab" data-tab="compare">模型对比</button>
+        <button class="tab" type="button" role="tab" data-tab="trend">费用趋势</button>
+        <button class="tab" type="button" role="tab" data-tab="prices">价格中心</button>
+        <button class="tab" type="button" role="tab" data-tab="registry">来源与识别</button>
+      </nav>
+
+      <!-- 模型对比 -->
+      <section id="tab-compare" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <h2>模型对比</h2>
+          <div class="panel-tools">
+            <label class="field-inline">排序
+              <select id="sort-select">
+                <option value="requests">请求数</option>
+                <option value="cost">费用占比</option>
+                <option value="tokens">Token</option>
+                <option value="latency">延迟</option>
+                <option value="last">最近调用</option>
+              </select>
+            </label>
+            <button id="export-compare" class="btn sm" type="button">导出汇总 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="compare-table">
+            <thead>
+              <tr>
+                <th>模型 / 渠道</th>
+                <th class="num">请求</th>
+                <th class="num">输入（未命中 / 命中）</th>
+                <th class="num">输出</th>
+                <th class="num">缓存命中</th>
+                <th class="num">费用</th>
+                <th class="num">占比</th>
+                <th class="num">单次平均</th>
+                <th class="num">延迟（均值 / P95）</th>
+                <th>最近调用</th>
+                <th>价格状态</th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+          <p id="compare-empty" class="empty" hidden>这个时间范围里没有请求记录。</p>
+        </div>
+        <p class="hint-line">点一行看单模型明细；同一模型经不同渠道调用会分开计价。未计价请求只计数，不计入费用。</p>
+
+        <section id="detail-panel" class="detail" hidden>
+          <div class="panel-head">
+            <h2 id="detail-title">请求明细</h2>
+            <div class="panel-tools">
+              <button id="detail-prev" class="btn sm" type="button">上一页</button>
+              <span id="detail-page" class="muted"></span>
+              <button id="detail-next" class="btn sm" type="button">下一页</button>
+              <button id="export-detail" class="btn sm" type="button">导出明细 CSV</button>
+              <button id="detail-close" class="btn sm icon-btn" type="button" aria-label="关闭明细">✕</button>
+            </div>
+          </div>
+          <p id="detail-sub" class="muted"></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th class="num">输入（未命中 / 命中）</th>
+                  <th class="num">输出</th>
+                  <th class="num">缓存命中</th>
+                  <th class="num">费用</th>
+                  <th>档位</th>
+                  <th>状态 / 延迟</th>
+                  <th>价格来源</th>
+                </tr>
+              </thead>
+              <tbody id="detail-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- 费用趋势 -->
+      <section id="tab-trend" class="panel" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>分模型费用趋势</h2>
+          <div class="panel-tools">
+            <div id="trend-currencies" class="chips"></div>
+          </div>
+        </div>
+        <div id="trend-chart" class="trend-chart"></div>
+        <p id="trend-empty" class="empty" hidden>所选币种在这段时间里没有已计价的费用。</p>
+        <div id="trend-legend" class="legend"></div>
+        <p class="hint-line">按请求发生时的价格计算；同一币种内按模型堆叠。不同币种不直接相加，先分别在各自的图里看。</p>
+      </section>
+
+      <!-- 价格中心 -->
+      <section id="tab-prices" class="panel" role="tabpanel" hidden>
+        <div class="subpanel">
+          <div class="panel-head">
+            <h2>官方价格同步</h2>
+            <div class="panel-tools">
+              <span id="sync-summary" class="muted"></span>
+              <button id="sync-button" class="btn" type="button">立即同步</button>
+            </div>
+          </div>
+          <div id="sources-list" class="sources"></div>
+        </div>
+
+        <div class="subpanel">
+          <div class="panel-head">
+            <h2>待确认的变更</h2>
+            <span id="candidates-count" class="muted"></span>
+          </div>
+          <div id="candidates-list"></div>
+        </div>
+
+        <div class="subpanel">
+          <div class="panel-head">
+            <h2>手工价与锁定</h2>
+          </div>
+          <p class="hint-line">手工价优先于官方目录；锁定的手工价不会被官方同步覆盖。旧配置项 <code>model_prices</code> 里的模型也按手工价生效。</p>
+          <form id="manual-form" class="manual-form">
+            <label>模型名 <input id="manual-model" type="text" placeholder="例如 deepseek-flash" required /></label>
+            <label>渠道 ID（可选）<input id="manual-provider" type="text" placeholder="例如 deepseek/deepseek-flash" /></label>
+            <label>币种
+              <select id="manual-currency">
+                <option value="CNY">CNY</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="JPY">JPY</option>
+                <option value="HKD">HKD</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </label>
+            <label>输入（未命中）<input id="manual-miss" type="number" step="any" min="0" placeholder="元/百万" required /></label>
+            <label>输入（命中）<input id="manual-hit" type="number" step="any" min="0" placeholder="可留空" /></label>
+            <label>输出<input id="manual-out" type="number" step="any" min="0" placeholder="元/百万" required /></label>
+            <label class="check"><input id="manual-locked" type="checkbox" /> 锁定</label>
+            <label class="grow">备注 <input id="manual-note" type="text" placeholder="可选" /></label>
+            <button id="manual-save" class="btn" type="submit">保存手工价</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="manual-table">
+              <thead>
+                <tr>
+                  <th>键</th>
+                  <th>模型</th>
+                  <th>币种</th>
+                  <th class="num">输入（未命中 / 命中）</th>
+                  <th class="num">输出</th>
+                  <th>来源</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="manual-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <div class="panel-head">
+            <h2>当前价格目录</h2>
+            <div class="panel-tools">
+              <span id="catalog-summary" class="muted"></span>
+              <button id="export-prices" class="btn sm" type="button">导出价格目录</button>
+              <label class="btn sm file-btn">导入价格快照
+                <input id="import-file" type="file" accept="application/json,.json" hidden />
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="catalog-table">
+              <thead>
+                <tr>
+                  <th>厂商</th>
+                  <th>模型</th>
+                  <th>币种</th>
+                  <th class="num">输入（未命中 / 命中）</th>
+                  <th class="num">输出</th>
+                  <th>峰谷</th>
+                  <th>来源</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-body"></tbody>
+            </table>
+          </div>
+          <details class="versions">
+            <summary>目录版本与回滚<span id="versions-count" class="muted"></span></summary>
+            <div id="versions-list" class="versions-list"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 来源与识别 -->
+      <section id="tab-registry" class="panel" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>模型识别与渠道</h2>
+          <div class="panel-tools">
+            <span id="registry-summary" class="muted"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="registry-table">
+            <thead>
+              <tr>
+                <th>模型（原始请求名）</th>
+                <th>渠道</th>
+                <th>计费模型</th>
+                <th>匹配 / 价格状态</th>
+                <th class="num">请求</th>
+                <th>说明</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="registry-body"></tbody>
+          </table>
+        </div>
+        <h3 class="sub-title">待补价队列</h3>
+        <p class="hint-line">实际调用过、但官方目录里还没有（或渠道无法确认）的模型会在这里等待下一次同步补价。</p>
+        <div class="table-wrap">
+          <table class="data-table" id="pending-table">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>渠道</th>
+                <th>主机</th>
+                <th>首次出现</th>
+                <th>状态</th>
+                <th>尝试次数</th>
+              </tr>
+            </thead>
+            <tbody id="pending-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>费用为按官方标价与配置汇率换算的估算结果（含峰谷、促销与缓存命中口径），未计价请求不计入总费用；实际扣款、税费与汇率以服务商账单为准。</p>
+        <p id="footnote" class="muted"></p>
+      </footer>
+    </main>
+    </template>
+
     <script src="/api/plugin/page/bridge-sdk.js"></script>
+    <script type="module" src="./model_ledger.js"></script>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

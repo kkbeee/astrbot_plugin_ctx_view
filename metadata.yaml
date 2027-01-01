@@ -1,12 +1,12 @@
 name: astrbot_plugin_ctx_view
 display_name: 大肥鱼账本
 author: dsh
-version: 1.4.0
-desc: 看当前会话的上下文大小、缓存命中率与花费，并统计今日/本周/本月花了多少、花在哪个模型。聊天命令直接出结果，也可以在面板侧栏「扩展功能 → 大肥鱼账本」看趋势、模型与渠道拆分。适配 AstrBot 4.30 的事件溯源存储。
-short_desc: 看上下文大小与花费
+version: 1.5.3
+desc: 看当前会话的上下文大小、缓存命中率与花费，并统计今日/本周/本月花了多少、花在哪个模型。1.5.0 起新增「模型账本」：每个模型独立计价、官方价格目录每日同步、未计价模型单列不混入总费用，面板里可以对比各模型的调用量、Token、缓存、延迟与费用；1.5.1 起模型账本并入大肥鱼账本的页内选项卡；1.5.2 起补齐 DeepSeek V4.1 Flash 与 Gemini 4 Argon 的别名计价；1.5.3 起自动维护中国法定节假日表（内置快照 + 每日从国务院公告口径同步），DeepSeek 峰谷计价自动排除法定节假日。适配 AstrBot 4.30 的事件溯源存储。
+short_desc: 看上下文大小与多模型独立计价
 repo: https://github.com/kkbeee/astrbot_plugin_ctx_view
 views:
   - name: context
     target: plugin_page
     title: 大肥鱼账本
-    description: 会话上下文、缓存命中、费用趋势、模型/渠道/来源拆分
+    description: 会话上下文、缓存命中、费用趋势、模型/渠道/来源拆分 + 页内模型账本选项卡
